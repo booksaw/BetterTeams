@@ -1,6 +1,7 @@
 package com.booksaw.betterTeams.integrations.apollo;
 
 import com.booksaw.betterTeams.Main;
+import com.booksaw.betterTeams.FoliaScheduler;
 import com.booksaw.betterTeams.Team;
 import com.booksaw.betterTeams.TeamPlayer;
 import com.booksaw.betterTeams.customEvents.post.PostDisbandTeamEvent;
@@ -55,7 +56,7 @@ public class ApolloManager implements Listener {
 
 		Bukkit.getPluginManager().registerEvents(this, Main.plugin);
 
-		Bukkit.getScheduler().runTaskTimerAsynchronously(Main.plugin, this::refreshAllTeams, 1L, 20L);
+		FoliaScheduler.runAsyncTimer(Main.plugin, this::refreshAllTeams, 1L, 20L);
 		Main.plugin.getLogger().info("Registered Apollo Teamview integration");
 	}
 

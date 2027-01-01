@@ -74,7 +74,7 @@ public class WarpCommand extends TeamSubCommand {
 
 	@Override
 	public int getMaximumArguments() {
-		return 1;
+		return 2;
 	}
 
 	@Override
@@ -108,6 +108,13 @@ public class WarpCommand extends TeamSubCommand {
 	@Override
 	public PlayerRank getDefaultRank() {
 		return PlayerRank.DEFAULT;
+	}
+
+	@Override
+	protected boolean runAsync(String[] args) {
+		// Teleporting and reading the player's location must happen on the thread
+		// that owns the player's region (Folia) / the main thread (Paper).
+		return false;
 	}
 
 }
