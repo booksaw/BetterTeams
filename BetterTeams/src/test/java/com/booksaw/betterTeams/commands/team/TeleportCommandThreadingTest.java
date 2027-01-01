@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Teleporting commands must run on the thread that owns the player's region (Folia) or
@@ -34,5 +35,13 @@ class TeleportCommandThreadingTest {
 		assertFalse(command.checkAsync(new String[0]),
 				"/team home reads the player's location and teleports them, "
 						+ "so it must not be dispatched on an asynchronous thread");
+	}
+
+	@Test
+	@DisplayName("warp accepts an optional password argument")
+	void warpAcceptsOptionalPassword() {
+		// the password is the second argument, so the command must allow more than one
+		assertTrue(new WarpCommand().getMaximumArguments() >= 2,
+				"/team warp <name> [password] must accept a password argument");
 	}
 }
