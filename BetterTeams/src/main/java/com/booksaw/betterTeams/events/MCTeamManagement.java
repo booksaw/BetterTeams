@@ -1,6 +1,7 @@
 package com.booksaw.betterTeams.events;
 
 import com.booksaw.betterTeams.Main;
+import com.booksaw.betterTeams.FoliaScheduler;
 import com.booksaw.betterTeams.Team;
 import com.booksaw.betterTeams.customEvents.BelowNameChangeEvent;
 import com.booksaw.betterTeams.customEvents.BelowNameChangeEvent.ChangeType;
@@ -44,6 +45,10 @@ public class MCTeamManagement implements Listener {
 	}
 
 	public void displayBelowName(Player player) {
+		// Folia does not support the Bukkit scoreboard operations used for team name tags.
+		if (FoliaScheduler.isFolia()) {
+			return;
+		}
 		player.setScoreboard(board);
 
 		Team team = Team.getTeam(player);
@@ -102,6 +107,9 @@ public class MCTeamManagement implements Listener {
 	 * @param callEvent if BelowNameChangeEvent should be called
 	 */
 	public void remove(Player player, boolean callEvent) {
+		if (FoliaScheduler.isFolia()) {
+			return;
+		}
 
 		if (player == null) {
 			return;
