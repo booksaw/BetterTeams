@@ -45,20 +45,20 @@ public class PlayerTeleport {
 
 		if (player.hasPermission("betterteams.warmup.bypass")) {
 			MessageManager.sendMessage(player, "teleport.bypass");
-			Bukkit.getScheduler().runTask(Main.plugin, this::runTp);
+			FoliaScheduler.runOnEntity(Main.plugin, player, this::runTp);
 			return;
 		}
 
 		int wait = Main.plugin.getConfig().getInt("tpDelay");
 		if (wait <= 0) {
-			Bukkit.getScheduler().runTask(Main.plugin, this::runTp);
+			FoliaScheduler.runOnEntity(Main.plugin, player, this::runTp);
 			return;
 		}
 
 		// sending the wait message
 		MessageManager.sendMessage(player, "teleport.wait", wait);
 
-		Bukkit.getScheduler().runTaskLater(Main.plugin, task -> {
+		FoliaScheduler.runLaterOnEntity(Main.plugin, player, () -> {
 			if (canTp()) {
 				try {
 					runTp();
@@ -78,7 +78,15 @@ public class PlayerTeleport {
 			return;
 		}
 
-		player.teleport(location);
+		// Folia refuses Entity#teleport(Location) outright and requires the asynchronous
+		// variant, so FoliaScheduler picks the right one and calls back on the entity's thread.
+		FoliaScheduler.teleport(Main.plugin, player, location, success -> {
+			if (Boolean.TRUE.equals(success)) {
+				MessageManager.sendMessage(player, reference);
+			} else {
+				cancel();
+			}
+		});
 	}
 
 	public boolean canTp() {

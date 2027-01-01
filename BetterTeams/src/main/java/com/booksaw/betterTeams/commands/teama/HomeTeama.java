@@ -1,8 +1,11 @@
 package com.booksaw.betterTeams.commands.teama;
 
 import com.booksaw.betterTeams.CommandResponse;
+import com.booksaw.betterTeams.FoliaScheduler;
+import com.booksaw.betterTeams.Main;
 import com.booksaw.betterTeams.Team;
 import com.booksaw.betterTeams.commands.SubCommand;
+import com.booksaw.betterTeams.message.MessageManager;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -23,9 +26,15 @@ public class HomeTeama extends SubCommand {
 		}
 
 		Player p = (Player) sender;
-		p.teleport(team.getTeamHome());
+		FoliaScheduler.teleport(Main.plugin, p, team.getTeamHome(), success -> {
+			if (Boolean.TRUE.equals(success)) {
+				MessageManager.sendMessage(p, "admin.home.success");
+			} else {
+				MessageManager.sendMessage(p, "teleport.fail");
+			}
+		});
 
-		return new CommandResponse(true, "admin.home.success");
+		return null;
 	}
 
 	@Override

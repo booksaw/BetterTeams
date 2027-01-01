@@ -1,10 +1,12 @@
 package com.booksaw.betterTeams;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -72,6 +74,50 @@ public final class FoliaScheduler {
             Method method = scheduler.getClass().getMethod("runDelayed", Plugin.class, Consumer.class, Runnable.class, long.class);
             method.invoke(scheduler, plugin, consumer(task), null, delay);
         } catch (ReflectiveOperationException e) { throw new IllegalStateException("Unable to schedule Folia entity task", e); }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static CompletableFuture<Boolean> teleportAsync(Entity entity, Location destination) {
+        try {
+            return (CompletableFuture<Boolean>) entity.getClass().getMethod("teleportAsync", Location.class)
+                    .invoke(entity, destination);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Folia does not expose asynchronous entity teleport", e);
+        }
+    }
+
+    /**
+     * Teleports the entity to the destination, using the API that the running server
+     * actually supports.
+     * <p>
+     * On Folia {@code Entity#teleport(Location)} always throws
+     * {@code UnsupportedOperationException("Must use teleportAsync while in region threading")},
+     * so the asynchronous variant is the only usable one there. The callback is always
+     * invoked on the thread that owns the entity's region.
+     *
+     * @param callback receives {@code true} when the entity was moved, {@code false} when the
+     *                 server refused or the entity is no longer available (may be {@code null})
+     */
+    public static void teleport(Plugin plugin, Entity entity, Location destination, Consumer<Boolean> callback) {
+        if (!folia()) {
+            boolean success = entity.teleport(destination);
+            if (callback != null) {
+                callback.accept(success);
+            }
+            return;
+        }
+
+        teleportAsync(entity, destination).whenComplete((success, error) -> {
+            boolean moved = error == null && Boolean.TRUE.equals(success);
+            if (error != null) {
+                plugin.getLogger().warning("Could not teleport " + entity.getName() + ": " + error);
+            }
+            if (callback == null) {
+                return;
+            }
+            // the completion may fire on another thread, so hop back onto the entity's region
+            runOnEntity(plugin, entity, () -> callback.accept(moved));
+        });
     }
 
     private static Consumer<Object> consumer(Runnable task) { return ignored -> task.run(); }
