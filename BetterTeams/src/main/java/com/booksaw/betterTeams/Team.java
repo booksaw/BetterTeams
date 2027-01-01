@@ -871,7 +871,7 @@ public class Team {
 			return;
 		}
 
-		Bukkit.getScheduler().runTaskLater(Main.plugin, task -> {
+		FoliaScheduler.runLater(Main.plugin, () -> {
 			Player p = Bukkit.getPlayer(uniqueId);
 			if (p == null || getTeamPlayer(p) != null) {
 				return;

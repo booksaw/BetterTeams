@@ -1,6 +1,7 @@
 package com.booksaw.betterTeams.score;
 
 import com.booksaw.betterTeams.Main;
+import com.booksaw.betterTeams.FoliaScheduler;
 import com.booksaw.betterTeams.Team;
 import com.booksaw.betterTeams.customEvents.post.PostPurgeEvent;
 import com.booksaw.betterTeams.score.ScoreChange.ChangeType;
@@ -58,7 +59,7 @@ public class ScoreManagement implements Listener {
 	 * This class is used to schedule events
 	 */
 	private void sched() {
-		Bukkit.getScheduler().runTaskTimer(Main.plugin, () -> {
+		FoliaScheduler.runTimer(Main.plugin, () -> {
 
 			if (purges.get(nextPurge).isNow()) {
 				if (run) {
@@ -83,7 +84,7 @@ public class ScoreManagement implements Listener {
 
 	@EventHandler
 	public void onPurge(PostPurgeEvent e) {
-		Bukkit.getScheduler().runTask(Main.plugin, () ->
+		FoliaScheduler.run(Main.plugin, () ->
 				Main.plugin.getConfig().getStringList("purgeCommands").forEach(cmd -> {
 					if (Main.plugin.getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
 						cmd = PlaceholderAPI.setPlaceholders(null, cmd);

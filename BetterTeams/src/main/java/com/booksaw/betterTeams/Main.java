@@ -519,7 +519,7 @@ public class Main extends JavaPlugin {
 			extensionManager.enableExtensions();
 		} else {
 			// Run later
-			Bukkit.getScheduler().runTaskLater(this, () ->
+			FoliaScheduler.runLater(this, () ->
 					extensionManager.enableExtensions(), enableTick);
 		}
 	}

@@ -34,7 +34,7 @@ public class UpdateChecker implements Listener {
 	}
 
 	public void checkForUpdate() {
-		Bukkit.getScheduler().runTaskTimerAsynchronously(Main.plugin, task -> {
+		FoliaScheduler.runAsync(Main.plugin, () -> {
 					try {
 						URI uri = new URI("https://api.spigotmc.org/legacy/update.php?resource=" + ID);
 						HttpsURLConnection connection = (HttpsURLConnection) uri.toURL().openConnection();
@@ -47,7 +47,6 @@ public class UpdateChecker implements Listener {
 						Bukkit.getServer().getConsoleSender().sendMessage(
 								ChatColor.translateAlternateColorCodes('&',
 										"&cUpdate checker failed! Disabling."));
-						task.cancel();
 						return;
 					}
 
@@ -56,9 +55,7 @@ public class UpdateChecker implements Listener {
 
 					Main.plugin.getLogger().warning(MessageManager.getMessage("admin.update"));
 					latest = false;
-					task.cancel();
-				}, 1, 10 * 60 * 20L
-		);
+		});
 	}
 
 	private boolean isLatestVersion() {
